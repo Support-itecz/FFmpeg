@@ -245,6 +245,12 @@ static int config_input(AVFilterLink *inlink)
     s->nb_planes = av_pix_fmt_count_planes(inlink->format);
     depth = desc->comp[0].depth;
     if (depth == 8) {
+        /* The 8-bit writers store a component in a single byte. A destination
+         * that aliases the source after that truncation would leave the pixel
+         * unchanged, and the fill would expand it again on every visit. */
+        for (int i = 0; i < FF_ARRAY_ELEMS(s->d); i++)
+            s->d[i] = FFMIN(s->d[i], UINT8_MAX);
+
         switch (s->nb_planes) {
         case 1: s->set_pixel  = set_pixel1;
                 s->is_same    = is_same1;
