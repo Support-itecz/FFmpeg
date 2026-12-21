@@ -1315,6 +1315,13 @@ fate-filter-scale-size-circular: REF = Error when evaluating the expression .ow.
 fate-filter-scale-size-range: CMD = ffmpeg -f lavfi -i testsrc2=s=160x90:r=1:d=1,scale=1e10:1e10 -f null -; test $$? -ne 0
 fate-filter-scale-size-range: REF = Error when evaluating the expression .1e10.
 
+# a size that stops evaluating after the first frame leaves scale2ref with no
+# output frame: the error reaches the caller instead of a frame that is not there
+FATE_FILTER-$(call ALLYES, FFMPEG LAVFI_INDEV WRAPPED_AVFRAME_DECODER WRAPPED_AVFRAME_ENCODER NULL_MUXER TESTSRC2_FILTER SCALE2REF_FILTER) += fate-filter-scale2ref-size-range
+fate-filter-scale2ref-size-range: CMP = grep
+fate-filter-scale2ref-size-range: CMD = ffmpeg -f lavfi -i testsrc2=s=160x90:r=4:d=1 -f lavfi -i testsrc2=s=64x48:r=4:d=1 -filter_complex "[0:v][1:v]scale2ref=eval=frame:w=if(gt(main_n\,0)\,1e10\,160):h=90[out][ref]" -map [out] -f null - -map [ref] -f null -; test $$? -ne 0
+fate-filter-scale2ref-size-range: REF = Error while filtering
+
 # rejected commands keep the size (parse error, self reference, ref
 # variable without a ref input, NaN, zero width)
 FATE_FILTER_FFPROBE-$(call ALLYES, FFPROBE LAVFI_INDEV WRAPPED_AVFRAME_DECODER TESTSRC2_FILTER SENDCMD_FILTER SCALE_FILTER) += fate-filter-scale-cmd-reject
