@@ -879,6 +879,14 @@ static int mpegts_write_pmt(AVFormatContext *s, MpegTSService *service)
                            (lvcc.field_type_bit_flag << 3);
                     *q++ = 0xC0; // HDR_WCG_idc == 3, video_properties_tag == 0
                 } else {
+                    /* 4 bytes of descriptor header and one byte per linked
+                     * stream, with the descriptor length stored in a byte */
+                    if (2 + ts_st->nb_stream_groups > 0xff ||
+                        q - data > SECTION_LENGTH - 4 - ts_st->nb_stream_groups) {
+                        err = 1;
+                        break;
+                    }
+
                     *q++ = EXTENSION_DESCRIPTOR;
                     *q++ = 2 + ts_st->nb_stream_groups;
                     *q++ = LCEVC_LINKAGE_DESCRIPTOR;
