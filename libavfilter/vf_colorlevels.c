@@ -114,10 +114,10 @@ typedef struct ThreadData {
     const type *src_g = (const type *)(td->srcrow[G]) + src_linesize * slice_start; \
     const type *src_b = (const type *)(td->srcrow[B]) + src_linesize * slice_start; \
     const type *src_a = (const type *)(td->srcrow[A]) + src_linesize * slice_start; \
-    type *dst_r = (type *)(td->dstrow[R]) + src_linesize * slice_start;         \
-    type *dst_g = (type *)(td->dstrow[G]) + src_linesize * slice_start;         \
-    type *dst_b = (type *)(td->dstrow[B]) + src_linesize * slice_start;         \
-    type *dst_a = (type *)(td->dstrow[A]) + src_linesize * slice_start;         \
+    type *dst_r = (type *)(td->dstrow[R]) + dst_linesize * slice_start;         \
+    type *dst_g = (type *)(td->dstrow[G]) + dst_linesize * slice_start;         \
+    type *dst_b = (type *)(td->dstrow[B]) + dst_linesize * slice_start;         \
+    type *dst_a = (type *)(td->dstrow[A]) + dst_linesize * slice_start;         \
     const ptype imin_r = s->depth == 32 ? td->fimin[R] : td->imin[R];           \
     const ptype imin_g = s->depth == 32 ? td->fimin[G] : td->imin[G];           \
     const ptype imin_b = s->depth == 32 ? td->fimin[B] : td->imin[B];           \

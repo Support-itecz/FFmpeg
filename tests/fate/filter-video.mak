@@ -949,6 +949,10 @@ FATE_FILTER-$(call FILTERFRAMECRC, TESTSRC2 SCALE FORMAT COLORIZE) += $(addprefi
 fate-filter-colorize-%: FMT = $(call FATE_TARGET_WORD,4)
 fate-filter-colorize-%: CMD = framecrc -lavfi "$(call FATE_TSRC2,$(call FATE_NE,$(FMT))),colorize=hue=200:saturation=.7:lightness=.4:mix=.6,scale" -pix_fmt $(FMT)
 
+FATE_FILTER-$(call FILTERFRAMECRC, TESTSRC2 SCALE FORMAT CROP SPLIT COLORLEVELS) += fate-filter-colorlevels-shared
+# the cropped frame is shared, so the output lands in a buffer of its own linesize
+fate-filter-colorlevels-shared: CMD = framecrc -filter_complex_threads 4 -filter_complex "$(call FATE_TSRC2,rgb24),crop=16:16,split[a][b];[b]colorlevels=rimin=.1:gimax=.9[c]" -map "[a]" -map "[c]" -flags +bitexact
+
 FATE_FILTER-$(call FILTERFRAMECRC, TESTSRC2 SCALE FORMAT COLORMATRIX) += $(addprefix fate-filter-colormatrix-, yuv422p yuv444p uyvy422)
 fate-filter-colormatrix-%: CMD = framecrc -lavfi "$(call FATE_TSRC2,$(call FATE_TARGET_WORD,4)),colormatrix=$(OPTS)"
 fate-filter-colormatrix-yuv422p: OPTS = smpte170m:bt2020
