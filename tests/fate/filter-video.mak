@@ -712,6 +712,11 @@ FATE_FILTER-$(call FILTERFRAMECRC, TESTSRC2 FORMAT SPLIT DCTDNOIZ HSTACK CROP) +
 FATE_FILTER_VSYNTH_PGMYUV-$(CONFIG_TELECINE_FILTER) += fate-filter-telecine
 fate-filter-telecine: CMD = framecrc -c:v pgmyuv -i $(SRC) -vf telecine
 
+# detelecine sends on references to the two frames it keeps and writes into
+# them again, so the pattern has to run long enough to reuse both
+FATE_FILTER-$(call FILTERFRAMECRC, TESTSRC2 SCALE FORMAT TELECINE DETELECINE) += fate-filter-detelecine
+fate-filter-detelecine: CMD = framecrc -lavfi "$(call FATE_TSRC2,yuv420p,,1),telecine,detelecine" -frames:v 5
+
 FATE_FILTER-$(call FILTERFRAMECRC, TESTSRC2 TMEDIAN) += fate-filter-tmedian fate-filter-tmedian-enable
 fate-filter-tmedian:        CMD = framecrc -lavfi testsrc2=d=1:r=10,tmedian=radius=2
 fate-filter-tmedian-enable: CMD = framecrc -lavfi "testsrc2=d=1:r=10,tmedian=radius=2:enable=gte(t\,0.65)"

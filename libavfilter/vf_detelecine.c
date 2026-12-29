@@ -236,6 +236,11 @@ static int filter_frame(AVFilterLink *inlink, AVFrame *inpicref)
         }
 
         if (len == 1 && s->occupied) {
+            ret = ff_inlink_make_frame_writable(inlink, &s->frame[out]);
+            if (ret < 0) {
+                av_frame_free(&inpicref);
+                return ret;
+            }
             s->occupied = 0;
             // output THIS image as-is
             for (i = 0; i < s->nb_planes; i++)
@@ -257,6 +262,11 @@ static int filter_frame(AVFilterLink *inlink, AVFrame *inpicref)
         }
 
         if (s->occupied) {
+            ret = ff_inlink_make_frame_writable(inlink, &s->frame[out]);
+            if (ret < 0) {
+                av_frame_free(&inpicref);
+                return ret;
+            }
             for (i = 0; i < s->nb_planes; i++) {
                 // fill in the EARLIER field from the new pic
                 av_image_copy_plane(s->frame[out]->data[i] + s->frame[out]->linesize[i] * s->first_field,
@@ -288,6 +298,11 @@ static int filter_frame(AVFilterLink *inlink, AVFrame *inpicref)
             len = (len >= 3) ? len - 3 : 0;
         } else {
             if (len >= 2) {
+                ret = ff_inlink_make_frame_writable(inlink, &s->frame[out]);
+                if (ret < 0) {
+                    av_frame_free(&inpicref);
+                    return ret;
+                }
                 // output THIS image as-is
                 for (i = 0; i < s->nb_planes; i++)
                     av_image_copy_plane(s->frame[out]->data[i], s->frame[out]->linesize[i],
@@ -297,6 +312,11 @@ static int filter_frame(AVFilterLink *inlink, AVFrame *inpicref)
                 len -= 2;
                 ++out;
             } else if (len == 1) {
+                ret = ff_inlink_make_frame_writable(inlink, &s->frame[out]);
+                if (ret < 0) {
+                    av_frame_free(&inpicref);
+                    return ret;
+                }
                 // output THIS image as-is
                 for (i = 0; i < s->nb_planes; i++)
                     av_image_copy_plane(s->frame[out]->data[i], s->frame[out]->linesize[i],
